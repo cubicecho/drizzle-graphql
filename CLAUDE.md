@@ -1,1 +1,1 @@
-See AGENTS.md for all project guidance.
+AGENTS.md
