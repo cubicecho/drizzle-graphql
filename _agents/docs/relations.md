@@ -3,6 +3,8 @@
 How nested relations are loaded, when a relation field is non-null, and how to replace a relation's resolver without loading it twice.
 
 - [How relations are loaded](#how-relations-are-loaded)
+- [Relation nullability](#relation-nullability)
+- [Overriding a relation's resolver without overfetching](#overriding-a-relations-resolver-without-overfetching)
 
 ## How relations are loaded
 
@@ -51,7 +53,7 @@ export const usersPostsResolver = entities.fieldResolvers.users?.posts;
 > and the `distinct` argument rely on SQL window functions. These require **PostgreSQL**,
 > **MySQL 8.0+**, or **SQLite 3.25+**. Everything else has no such requirement.
 
-### Relation nullability
+## Relation nullability
 
 A **to-many** relation field is always `[Target!]!`. A **to-one** relation field is
 nullable by default, but honors the relation's declared optionality: declaring
@@ -81,7 +83,7 @@ related row exists when the constraint lives on the other side of the join. Note
 required relation, a `where` argument that filters out the related row (or a dangling
 foreign key) resolves to `null` and therefore surfaces as a GraphQL non-null error.
 
-### Overriding a relation's resolver without overfetching
+## Overriding a relation's resolver without overfetching
 
 By default the eager `with:` pre-fetch is driven purely by the GraphQL selection set:
 any selected relation is fetched from the database, even if you intend to resolve it

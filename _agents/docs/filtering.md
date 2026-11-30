@@ -6,6 +6,7 @@ The `where` argument: the operators each column type gets, relation filters, uni
 - [Relation filters](#relation-filters)
 - [Lookup by a unique key](#lookup-by-a-unique-key)
 - [Case-insensitive matching](#case-insensitive-matching)
+- [Case sensitivity of the pattern operators on SQLite](#case-sensitivity-of-the-pattern-operators-on-sqlite)
 - [Matching lists of values](#matching-lists-of-values)
 
 ## Which operators a column gets
@@ -210,7 +211,7 @@ declares one and otherwise from `information_schema` (once per column). The fold
 accents and padding; a collation's rarer equivalences (`ß` = `ss`, ligatures) are not
 reproduced, so such keys still compare by their folded text.
 
-### Case sensitivity of the pattern operators on SQLite
+## Case sensitivity of the pattern operators on SQLite
 
 `like` / `notLike` and the safe `startsWith` / `endsWith` / `contains` are case-sensitive, as
 they are on PostgreSQL: `contains: "App"` matches `Apple` and not `apple`. SQLite's own `LIKE`

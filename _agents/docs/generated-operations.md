@@ -4,7 +4,9 @@ Which queries and mutations each table gets, how `features` turns them on and of
 
 - [What each table gets](#what-each-table-gets)
 - [Choosing what gets generated](#choosing-what-gets-generated)
+- [Per-table operations](#per-table-operations)
 - [Single-row update and delete](#single-row-update-and-delete)
+- [Mutation return shapes](#mutation-return-shapes)
 - [Row counts instead of rows](#row-counts-instead-of-rows)
 
 ## What each table gets
@@ -76,7 +78,7 @@ const { schema } = buildSchema(db, {
   `mutations: false`
 - List and single queries are always generated, so `Query` is never empty
 
-### Per-table operations
+## Per-table operations
 
 The choice is rarely build-wide: a schema usually has a handful of tables that must not be
 deleted through the API, a handful whose writes belong to a hand-written resolver that
@@ -140,7 +142,7 @@ mutation {
 - The variants are generated under `features.update` / `features.delete`, share the plural
   mutations' input types, and appear in `entities.mutations` for custom schemas
 
-### Mutation return shapes
+## Mutation return shapes
 
 Every mutation that returns rows returns them non-null, with two exceptions:
 

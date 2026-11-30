@@ -4,6 +4,8 @@ What a generated schema does not protect by itself, and how to price queries, bo
 
 - [Authorization](#authorization)
 - [Query cost](#query-cost)
+- [Depth](#depth)
+- [Hardening a public endpoint](#hardening-a-public-endpoint)
 
 ## Authorization
 
@@ -15,8 +17,9 @@ request context actually lives.
 - **[graphql-shield](https://github.com/maticzav/graphql-shield)** — permission rules
   mapped onto fields and applied with
   [`graphql-middleware`](https://github.com/maticzav/graphql-middleware). Rules attach to
-  root fields *and* to fields of a generated object type, which is what makes it an answer
-  to "this column must never leave the server" and not just "this query is blocked":
+  root fields *and* to fields of a generated object type. A denied field is still
+  filterable and sortable; a column whose value must not leak belongs in
+  [`exclude`](excluding.md):
 
 ```ts
 import { buildSchema } from '@vantreeseba/drizzle-graphql';
@@ -111,7 +114,7 @@ export const tuned = buildSchema(db, { complexity: { defaultListSize: 25, aggreg
 export const withoutHints = buildSchema(db, { complexity: false });
 ```
 
-### Depth
+## Depth
 
 Cost is not a depth bound. A cyclic relation graph (`user -> posts -> author -> posts -> …`)
 lets a client nest as deep as it likes, and a deep query over cheap fields can stay under any
@@ -119,7 +122,7 @@ complexity ceiling. Set `relationsDepthLimit: 0` to generate no relation fields 
 more usefully — bound depth at the edge, along with the rest of the document-shape defences
 below.
 
-### Hardening a public endpoint
+## Hardening a public endpoint
 
 A generated schema is wide by construction: every table is reachable, every relation is
 traversable, and the relation graph is usually cyclic. The `complexity` hints price that
