@@ -1,7 +1,7 @@
 # Coding standards ledger
 
 Findings from the `coding-standards` skill's refactor workflow. This file lives at
-`.agents/coding-standards-todos.md`. IDs are stable — don't renumber when items are removed.
+`_agents/coding-standards-todos.md`. IDs are stable — don't renumber when items are removed.
 `(unverified)` marks items inferred from docs or naming rather than confirmed in code.
 Nothing here is implemented until approved.
 
@@ -16,7 +16,7 @@ session scratchpad (`repro/`, `reads-rev/repros/`, `filters-review/src/`,
 
 | Prefix | Kind |
 |---|---|
-| `M` | Model change: a change to `.agents/domain-model.md`, made true by the items that implement it |
+| `M` | Model change: a change to `_agents/domain-model.md`, made true by the items that implement it |
 | `B` | Bug, or near copies that behave differently |
 | `D` | Comment or doc that no longer matches the code |
 
