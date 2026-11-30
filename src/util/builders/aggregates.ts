@@ -109,7 +109,7 @@ const SQLITE_TEXT_READ_COLUMN_TYPES: ReadonlySet<string> = new Set(['SQLiteNumer
 /**
  * `min` / `max` as the selected aggregate, read back the way the column itself is read:
  * - A MySQL ENUM: MIN()/MAX() compare an ENUM as its label text, while ORDER BY (and the
- *   README's promise) follow declaration order. The aggregate runs over `col + 0` — the
+ *   docs' promise) follow declaration order. The aggregate runs over `col + 0` — the
  *   1-based declaration index — and `elt()` maps the winning index back to its label.
  * - A SQLite `numeric` in bigint or string mode: drizzle reads the column as text so the driver
  *   never sees an integer past 2^53 (libsql throws on one), so the aggregate is read as text too.

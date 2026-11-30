@@ -99,7 +99,7 @@ describe('a mutation payload relation that is not eager-loaded', () => {
     ]);
   });
 
-  it("the README's opt-out (Users.posts) returns the posts, not an empty list", async () => {
+  it("the docs' opt-out (Users.posts) returns the posts, not an empty list", async () => {
     const result = await run(
       (t: string, r: string) => !(t === 'Users' && r === 'posts'),
       `mutation { updateUsersSingle(set: { name: "B" }, where: { id: { eq: 2 } }) { name posts { id } } }`,
