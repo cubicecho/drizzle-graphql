@@ -1,3 +1,9 @@
+## [19.2.0](https://github.com/cubicecho/drizzle-graphql/compare/v19.1.1...v19.2.0) (2026-11-30)
+
+### Features
+
+* ship agent docs in the package ([35cfc92](https://github.com/cubicecho/drizzle-graphql/commit/35cfc92f66a44f934414fb7a64b924c920cb650c))
+
 ## [19.1.1](https://github.com/cubicecho/drizzle-graphql/compare/v19.1.0...v19.1.1) (2026-11-18)
 
 ### Performance Improvements
