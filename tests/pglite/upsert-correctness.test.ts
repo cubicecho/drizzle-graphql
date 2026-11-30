@@ -27,7 +27,7 @@ const People = pgTable(
   },
   (t) => [unique('people_handle').on(t.handle)],
 );
-// The soft-delete companion the README recommends: a unique index over live rows only.
+// The soft-delete companion the docs recommend: a unique index over live rows only.
 const Accounts = pgTable(
   'accounts',
   {

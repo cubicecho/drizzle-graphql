@@ -1,8 +1,8 @@
 # Domain model
 
-This file lives at `.agents/domain-model.md` and describes `@vantreeseba/drizzle-graphql` as the
+This file lives at `_agents/domain-model.md` and describes `@vantreeseba/drizzle-graphql` as the
 code on this branch actually behaves, warts included. It is not a design: proposed changes are
-tracked as M items in `.agents/coding-standards-todos.md`. Use the terms below, with these
+tracked as M items in `_agents/coding-standards-todos.md`. Use the terms below, with these
 meanings, in code, tests, docs and reviews.
 
 ## Purpose

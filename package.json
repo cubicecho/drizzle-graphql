@@ -7,6 +7,9 @@
   "scripts": {
     "build": "tsdown",
     "b": "npm run build",
+    "llms": "agent-docs llms",
+    "docs:check": "agent-docs check",
+    "prepack": "npm run build && agent-docs llms",
     "prepare": "npm run build",
     "pack": "npm pack --pack-destination . && rm -f package.tgz && mv *.tgz package.tgz",
     "test": "vitest run",
@@ -33,11 +36,15 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "llms.txt",
+    "_agents/docs",
+    "_agents/skills"
   ],
   "license": "Apache-2.0",
   "devDependencies": {
     "@biomejs/biome": "^2.5.11",
+    "@cubicecho/agent-docs": "^0.2.1",
     "@electric-sql/pglite": "^0.5.8",
     "@libsql/client": "^0.17.4",
     "@originjs/vite-plugin-commonjs": "^1.0.3",

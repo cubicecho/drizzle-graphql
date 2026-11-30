@@ -233,7 +233,7 @@ describe('Date as a scalar override', () => {
   // The exported scalar is the one natural date columns use, so overriding another column
   // with it shares the one `Date` type and the one `DateFilter`. (`graphql-scalars`' own
   // `GraphQLDate` is a different object with the same name, and graphql refuses a schema
-  // holding both — see the README's migration note.)
+  // holding both — see the docs' migration note.)
   it('shares the Date type and DateFilter with natural date columns', () => {
     const Notes = pgTable('notes', { id: serial('id').primaryKey(), day: date('day'), dueOn: text('due_on') });
     const built = buildSchema((drizzle as any).mock({ relations: buildRelations({ Notes }, {}) }), {

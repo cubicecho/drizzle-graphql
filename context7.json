@@ -4,19 +4,15 @@
   "description": "Automatically generate a fully-typed GraphQL schema (and customizable resolver/entity config) from a Drizzle ORM schema. Supports PostgreSQL, MySQL, and SQLite with N+1-safe relation resolving.",
   "url": "https://context7.com/vantreeseba/drizzle-graphql",
   "public_key": "pk_n3EeElMVDKA7IZOdUTuM1",
-  "folders": [],
+  "folders": ["_agents/docs"],
   "excludeFolders": ["node_modules", "dist", "coverage", "tests", ".github"],
-  "excludeFiles": ["package-lock.json", "CHANGELOG.md"],
+  "excludeFiles": ["README.md", "package-lock.json", "CHANGELOG.md"],
   "rules": [
-    "Generate a GraphQL schema with `buildSchema(db, config?)`, which returns `{ schema, entities }`. `db` is a Drizzle instance constructed with relations (from `defineRelations`/`buildRelations`).",
-    "Use `schema` directly with any server that consumes a `GraphQLSchema` (e.g. GraphQL Yoga); use `entities` ({ queries, mutations, inputs, types, fieldResolvers }) to compose a custom schema.",
-    "The database dialect is auto-detected from the Drizzle instance: PostgreSQL (PgAsyncDatabase), MySQL (MySqlDatabase), or SQLite (BaseSQLiteDatabase).",
-    "Generated single-row queries use the `Single` suffix by default (e.g. `users` for a list, `usersSingle` for one row). Mutation field names default to the `create`/`update`/`delete` prefixes.",
-    "Relations are eager-loaded into a single round-trip via Drizzle's relational `with:` builder. Opt a relation out with `config.eagerLoadRelations` (boolean or `(tableName, relationName) => boolean`) and supply your own resolver.",
-    "Per-parent paginated to-many relations (relation fields using `limit`/`offset`) require window functions: PostgreSQL, MySQL 8.0+, or SQLite 3.25+.",
-    "Standalone request-batched relation resolvers are exported as `entities.fieldResolvers[TableName][relationName]` and dedupe sibling loads into one `IN (...)` query keyed on the GraphQL context.",
-    "Configure naming and behavior via `BuildSchemaConfig`: `mutations` (false to omit), `relationsDepthLimit`, `prefixes`, `suffixes`, `typeNameMapper`, `conflictDoNothing` (PG only), and `eagerLoadRelations`.",
-    "Peer dependencies: drizzle-orm ^1.0.0-rc.4, graphql >=16.4.0 (16 and 17 both supported), graphql-scalars ^1.25.0 || ^2.0.0."
+    "List every table in the `relations` config given to `drizzle()`: a table missing there is silently absent from the generated schema.",
+    "Config keys name tables and columns by their Drizzle schema key (`users`, `createdAt`), not the database name or the GraphQL name.",
+    "A filter operand of `null` is ignored, so `where: { id: { eq: $id } }` with a null variable matches every row. Use `isNull` to match nulls and `features.requireWhere` to refuse unbounded writes.",
+    "`scope` filters rows and never refuses, and does not cover plain inserts: pair it with `contextValues`, and build its predicate from the `table` argument.",
+    "A list with no `limit` returns every row and `relationsDepthLimit` does not bound query depth: set `limits`, and bound depth in front of the schema."
   ],
   "previousVersions": []
 }

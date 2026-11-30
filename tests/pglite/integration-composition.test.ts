@@ -15,7 +15,7 @@ import { schema, setupTables, sql, type TestDatabase, teardownTables } from './c
  * Handing `buildSchema(db).schema` straight to a server is the getting-started path;
  * anything past a prototype instead takes `entities` and composes: exposing a subset of
  * the generated fields, renaming them, and adding hand-written fields that reuse the
- * generated types and inputs. That is the second example in the README and, judging by
+ * generated types and inputs. That is the docs' composing-schemas page and, judging by
  * how the library is used, the shape most real deployments end up with.
  *
  * It also exercises the library through a different door. The generated root resolvers
@@ -24,7 +24,7 @@ import { schema, setupTables, sql, type TestDatabase, teardownTables } from './c
  * paths have to produce the same answer, or composing means silently losing relations.
  *
  * Everything here uses the *default* naming — no `typeNameMapper` — because that is what a
- * consumer following the README gets, and it pins the documented entity keys against
+ * consumer following the docs gets, and it pins the documented entity keys against
  * drift.
  */
 
@@ -97,7 +97,7 @@ afterEach(async () => {
   await teardownTables(tableCtx());
 });
 
-describe.sequential('the entity keys the README tells consumers to reach for', () => {
+describe.sequential('the entity keys the docs tell consumers to reach for', () => {
   it('exposes queries, mutations, types and inputs under their documented default names', () => {
     // A composed schema is written against these keys by hand, so a rename is a silent
     // `undefined` at schema-construction time rather than a type error.
