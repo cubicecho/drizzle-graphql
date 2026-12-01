@@ -1,3 +1,11 @@
+## [19.3.0](https://github.com/cubicecho/drizzle-graphql/compare/v19.2.0...v19.3.0) (2026-12-01)
+
+### Features
+
+* exclude.inputs leaves a column out of the write inputs and keeps it on every read ([fad1975](https://github.com/cubicecho/drizzle-graphql/commit/fad1975f4b4a65a72ba909d16c597a1b930ad4f0))
+* fieldColumns names the columns a field added to a generated type reads ([2b2689a](https://github.com/cubicecho/drizzle-graphql/commit/2b2689aa1e95212f0ed610e84205203975bc76b3))
+* no NOT NULL exclusion warning for a table nothing inserts into ([ee4347d](https://github.com/cubicecho/drizzle-graphql/commit/ee4347db7861322e4f397a07944a0644bef55c83))
+
 ## [19.2.0](https://github.com/cubicecho/drizzle-graphql/compare/v19.1.1...v19.2.0) (2026-11-30)
 
 ### Features
