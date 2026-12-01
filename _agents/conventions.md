@@ -90,6 +90,15 @@ npx vitest run -t "some test name"     # filter by name
 | `tests/pg*.test.ts` | Docker (PostgreSQL) | Slow |
 | `tests/mysql*.test.ts` | Docker (MySQL) | Slow |
 
+### Docker
+The Docker suites run on the local socket (`~/.docker/run/docker.sock` if it exists, else `/var/run/docker.sock`). Set `DOCKER_HOST` to run them on another host; the active `docker` context and `DOCKER_CONTEXT` are ignored. With no Docker there, the suites fail rather than skip.
+
+Most `tests/mysql-*.test.ts` files get their container from `tests/util/mysql-container.ts`, which passes that host to every `docker` call; don't call `docker` from a test directly. Set `MYSQL_TEST_CONTAINER` to the name of a running `mysql:8` container on that host (root password `mysql`) to reuse it; it isn't stopped afterwards. The containers the helper starts are labelled `drizzle-graphql.test=<suite>`, so this lists what a killed run left:
+
+```bash
+docker --host unix:///var/run/docker.sock ps --filter label=drizzle-graphql.test
+```
+
 ### Example test (PGlite — preferred for new tests)
 ```typescript
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';

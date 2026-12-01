@@ -19,7 +19,7 @@ This repo is `github.com/cubicecho/drizzle-graphql` (the `origin` remote): issue
 | `npm run docs:check` | page sizes, links, the README pointer, and what ships; run `llms` first |
 | `npm run pack` | builds and packs into `package.tgz`, for a manual publish |
 
-`tests/pg*.test.ts` and most `tests/mysql*.test.ts` start Docker containers. PGlite and SQLite tests run without Docker. `npm run pack` runs `prepack` twice, because npm also treats `prepack` as the pre-script of a script named `pack`.
+`tests/pg*.test.ts` and most `tests/mysql*.test.ts` start Docker containers, on the local Docker unless `DOCKER_HOST` names another ([details](_agents/conventions.md#docker)). PGlite and SQLite tests run without Docker. `npm run pack` runs `prepack` twice, because npm also treats `prepack` as the pre-script of a script named `pack`.
 
 ## Stack
 
