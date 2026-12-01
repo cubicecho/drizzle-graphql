@@ -58,7 +58,8 @@ mutation {
   `status = 'active'` works), and `action: NOTHING` on such a target is spelled as an update
   that matches no row, since SQLite cannot parse the predicate before `DO NOTHING`
 - `contextValues` columns are never overwritten on conflict — see
-  [columns the server owns](row-scoping.md#columns-the-server-owns)
+  [columns the server owns](row-scoping.md#columns-the-server-owns) — and neither are the columns
+  [`exclude.inputs`](excluding.md#columns-clients-may-read-but-not-write) leaves out of updates
 - `action: NOTHING` inserts nothing and returns nothing for the conflicting row. An `UPDATE`
   with no columns left to write degrades to the same thing
 - `values` is the same `Create<Type>Input` the insert mutations take, so turning `insert`

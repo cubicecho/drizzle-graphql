@@ -19,6 +19,7 @@ The pages in [`_agents/docs/`](../../docs/01-install.md) are the reference, and 
    | Need | Use |
    | --- | --- |
    | A table or column must not exist in the API at all | [`exclude`](../../docs/excluding.md) |
+   | Clients may read a column but not write it | [`exclude.inputs`](../../docs/excluding.md#columns-clients-may-read-but-not-write) |
    | Turn operations off, or opt in to more | [`features`](../../docs/generated-operations.md) |
    | Callers only see their tenant's rows | [`scope`](../../docs/row-scoping.md) |
    | The server, not the client, sets a column | [`contextValues`](../../docs/row-scoping.md#columns-the-server-owns) |
@@ -34,6 +35,7 @@ Every config key that names a table or column takes the Drizzle schema key (`use
 - **Override a relation's resolver:** [opt it out of eager loading first](../../docs/relations.md#overriding-a-relations-resolver-without-overfetching), or the parent query still fetches it.
 - **Write a resolver that returns a generated type:** [`resolveSelection` or `selectionToWith`](../../docs/custom-resolvers.md), with the build's naming options.
 - **Middleware, audit and cache code:** [`drizzleExtension` and `identifyRows`](../../docs/custom-resolvers.md#identifying-generated-fields). Don't parse field names.
+- **Add a field to a generated type:** [`fieldColumns`](../../docs/custom-resolvers.md#fields-you-add-to-a-generated-type) names the columns it reads.
 - **Run code in a mutation's transaction:** [`onWrite`](../../docs/write-hooks.md).
 - **Document the SDL:** [descriptions and deprecations](../../docs/descriptions.md), kept next to the Drizzle schema.
 

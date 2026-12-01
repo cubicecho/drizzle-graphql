@@ -174,6 +174,8 @@ root field's:
   An excluded junction table takes its relation's inputs with it. A table whose writes are
   reserved for a hand-written mutation (`insert: false`) cannot be written
   by another table's nested `create` either
+- **`exclude.inputs`**: an input that would write a key column
+  [left out of that write](excluding.md#columns-clients-may-read-but-not-write) is left out too
 - **`onWrite`**: the hooks of the table a nested statement writes run too — see
   [Nested writes and hooks](write-hooks.md#nested-writes-and-hooks)
 

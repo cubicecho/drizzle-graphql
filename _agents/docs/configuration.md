@@ -6,7 +6,8 @@ Every key of the second argument to `buildSchema`, with its default and the page
 | --- | --- | --- |
 | `mutations` | `true` | `false` omits the `Mutation` type entirely |
 | `features` | see [Choosing what gets generated](generated-operations.md#choosing-what-gets-generated) | which operations are generated, per operation |
-| `exclude` | none | [tables and columns left out](excluding.md) of the generated schema entirely |
+| `exclude` | none | [tables and columns left out](excluding.md) of the generated schema entirely, or [left out of the write inputs](excluding.md#columns-clients-may-read-but-not-write) |
+| `fieldColumns` | none | [the columns a field you add](custom-resolvers.md#fields-you-add-to-a-generated-type) to a generated type reads from its row |
 | `relationsDepthLimit` | unlimited | `0` generates no relation fields (a flat, columns-only schema); any other value behaves like the default |
 | `prefixes` / `suffixes` / `typeNameMapper` | see [Naming](naming.md#prefixes-suffixes-and-your-own-mapper) | operation and type names |
 | `typeNamePrefix` / `typeNameSuffix` / `derivedTypeNameMapper` | none | [names of the derived types](naming.md#renaming-the-derived-types) — filters, inputs, aggregates, shared inputs |

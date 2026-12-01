@@ -1,8 +1,9 @@
 # Custom resolvers and middleware
 
-Write your own resolver that returns a generated type with `resolveSelection` and `selectionToWith`, and identify generated fields from middleware with `drizzleExtension` and `identifyRows`.
+Write your own resolver that returns a generated type with `resolveSelection` and `selectionToWith`, load the columns a field you add reads with `fieldColumns`, and identify generated fields from middleware with `drizzleExtension` and `identifyRows`.
 
 - [Resolvers that return a generated type](#resolvers-that-return-a-generated-type)
+- [Fields you add to a generated type](#fields-you-add-to-a-generated-type)
 - [Identifying generated fields](#identifying-generated-fields)
 
 ## Resolvers that return a generated type
@@ -79,6 +80,34 @@ Both take the naming options the build used — `typeNameMapper`, `derivedTypeNa
 `typeNamePrefix` and `typeNameSuffix`. The translation matches selections against the
 published GraphQL type names, so a build that renames its types has to say so here too. If
 the build used `typeNameMapper: 'singularize'`, pass the exported `singularizeMapper`.
+
+## Fields you add to a generated type
+
+A field you add to a generated object type (with `extendSchema`, `addResolversToSchema` or
+`mapSchema`) is resolved from the row the generated read returned, and that read selects only
+the columns the query names. A `Posts.label` built from `content` would get no `content` from
+`{ posts { id label } }`. `fieldColumns` names the columns each added field reads, keyed by
+the table's Drizzle schema key and then the field's name:
+
+```ts
+import { buildSchema } from '@vantreeseba/drizzle-graphql';
+import { extendSchema, type GraphQLObjectType, parse } from 'graphql';
+import { db } from './database';
+
+const { schema } = buildSchema(db, {
+  fieldColumns: { posts: { label: ['content'] } },
+});
+
+export const extended = extendSchema(schema, parse('extend type Posts { label: String }'));
+const posts = extended.getType('Posts') as GraphQLObjectType;
+posts.getFields().label!.resolve = (post) => `post: ${post.content}`;
+```
+
+Whenever a query selects the field, every generated read of the table selects those columns as
+well: root lists and single rows, relation fields and mutation results. GraphQL returns only what
+the query asked for, so they never reach the response. A table or column that doesn't
+exist throws at build time, and so does a field named like one of the table's columns, which
+selects itself already. The field's own name isn't checked: you add it after the build.
 
 ## Identifying generated fields
 
