@@ -177,7 +177,7 @@ describe('describeTable and describeRelation', () => {
     }
   });
 
-  it('reads docs attached to the built table and columns (README pattern)', () => {
+  it('reads docs attached to the built table and columns (docs pattern)', () => {
     const docs = new WeakMap<object, string>();
     const described = <T extends Table>(
       table: T,

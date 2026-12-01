@@ -1,3 +1,21 @@
+## [19.2.0](https://github.com/cubicecho/drizzle-graphql/compare/v19.1.1...v19.2.0) (2026-11-30)
+
+### Features
+
+* ship agent docs in the package ([35cfc92](https://github.com/cubicecho/drizzle-graphql/commit/35cfc92f66a44f934414fb7a64b924c920cb650c))
+
+## [19.1.1](https://github.com/cubicecho/drizzle-graphql/compare/v19.1.0...v19.1.1) (2026-11-18)
+
+### Performance Improvements
+
+* batch nested-write inserts whose entries carry their primary key ([6e70a7c](https://github.com/cubicecho/drizzle-graphql/commit/6e70a7c7c2519c915aa9c49f3b3867d938ab609a))
+
+## [19.1.0](https://github.com/cubicecho/drizzle-graphql/compare/v19.0.0...v19.1.0) (2026-11-18)
+
+### Features
+
+* accept a per-relation predicate for features.nestedWrites ([d7f839f](https://github.com/cubicecho/drizzle-graphql/commit/d7f839fbf893bc93974b19c43c470fe8bd4f14ba)), closes [#218](https://github.com/cubicecho/drizzle-graphql/issues/218)
+
 ## [19.0.0](https://github.com/cubicecho/drizzle-graphql/compare/v18.3.1...v19.0.0) (2026-10-28)
 
 ### ⚠ BREAKING CHANGES

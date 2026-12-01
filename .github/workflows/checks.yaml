@@ -85,3 +85,22 @@ jobs:
       # no service block, no compose file.
       - name: Test
         run: npx vitest run
+
+      - name: Build
+        run: npm run build
+
+      # llms.txt is generated at pack time and not committed. Writing it here fails on a bad
+      # page or export, and gives the check an index whose links it follows. None of it depends
+      # on a peer's version, so only the leg that installs the lockfile runs it.
+      - name: Agent docs
+        if: inputs.graphql == '' && inputs.graphql-scalars == '' && inputs.drizzle-orm == ''
+        run: |
+          npx agent-docs llms
+          npx agent-docs check
+
+      - name: The package carries the agent docs
+        if: inputs.graphql == '' && inputs.graphql-scalars == '' && inputs.drizzle-orm == ''
+        run: |
+          npm pack --dry-run --ignore-scripts 2>&1 | tee pack.log
+          grep -q ' llms.txt$' pack.log
+          grep -q '_agents/docs/01-install.md' pack.log

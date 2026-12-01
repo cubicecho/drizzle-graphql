@@ -1,6 +1,10 @@
 node_modules
 dist
 
+# Written by `agent-docs llms` when the package is packed
+/llms.txt
+/_agents/docs/exports/
+
 # The build writes into dist/ and nowhere else, so root-level bundle output is always
 # stale. A tracked copy lived here until it was removed; these are anchored to the repo
 # root so a stray build cannot quietly re-add it, and so they never shadow src/ or dist/.
