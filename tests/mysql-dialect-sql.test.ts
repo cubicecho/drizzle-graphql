@@ -3,20 +3,17 @@
 // an ENUM, and `avg` rounded to four decimals. It also runs the dialect-neutral cursor walk
 // (tests/util/cursor-walk.ts) against MySQL's NULL ordering and `datetime` binding.
 //
-// The connection is tunnelled through `docker exec` into the container rather than a published
-// port, which is not reachable from every sandbox. Set MYSQL_TEST_CONTAINER to reuse a running
-// `mysql:8` container (root password `mysql`) instead of starting one.
-import { spawn, spawnSync } from 'node:child_process';
+// See tests/util/mysql-container.ts for how it gets its database.
 import { randomUUID } from 'node:crypto';
-import { Duplex } from 'node:stream';
 import { buildRelations, createRelationsHelper } from 'drizzle-orm';
 import { datetime, int, json, mysqlEnum, mysqlTable, primaryKey, text, varchar } from 'drizzle-orm/mysql-core';
 import { drizzle } from 'drizzle-orm/mysql2';
 import { type GraphQLInputObjectType, graphql } from 'graphql';
-import * as mysql from 'mysql2/promise';
+import type * as mysql from 'mysql2/promise';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildSchema } from '@/index';
 import { defineCursorWalkTests, WALK_GROUPS, WALK_ITEMS, WALK_PAIRS } from './util/cursor-walk';
+import { type MysqlContainer, startMysqlContainer } from './util/mysql-container';
 
 const Users = mysqlTable('users', {
   id: int('id').primaryKey(),
@@ -58,47 +55,9 @@ const relations = buildRelations(tables, {
   },
 });
 
-let container: string | undefined;
-let ownContainer = false;
+let container: MysqlContainer | undefined;
 let connection: mysql.Connection | undefined;
 let schema: ReturnType<typeof buildSchema>['schema'];
-
-const tunnel = (name: string) => () => {
-  const child = spawn('docker', [
-    'exec',
-    '-i',
-    name,
-    'bash',
-    '-c',
-    'exec 3<>/dev/tcp/127.0.0.1/3306; cat <&3 & exec cat >&3',
-  ]);
-  const stream: any = Duplex.from({ readable: child.stdout, writable: child.stdin } as any);
-  stream.setNoDelay = () => stream;
-  stream.setKeepAlive = () => stream;
-  stream.setTimeout = () => stream;
-  stream.on('close', () => child.kill());
-  return stream;
-};
-
-const connect = async (name: string, database?: string) => {
-  let last: unknown;
-  for (let attempt = 0; attempt < 90; attempt++) {
-    try {
-      const conn = await mysql.createConnection({
-        stream: tunnel(name),
-        user: 'root',
-        password: 'mysql',
-        ...(database ? { database } : {}),
-      } as any);
-      await conn.query('select 1');
-      return conn;
-    } catch (error) {
-      last = error;
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    }
-  }
-  throw last;
-};
 
 const run = async (source: string, variableValues?: Record<string, any>) => {
   const res = await graphql({ schema, source, contextValue: {}, variableValues });
@@ -110,29 +69,12 @@ const userIds = async (where: string) =>
   ids((await run(`{ users(where: ${where}, orderBy: { id: { direction: asc, priority: 1 } }) { id } }`)).users);
 
 beforeAll(async () => {
-  container = process.env['MYSQL_TEST_CONTAINER'];
-  if (!container) {
-    container = `drizzle-graphql-mysql-dialect-${randomUUID().slice(0, 8)}`;
-    const started = spawnSync('docker', [
-      'run',
-      '-d',
-      '--rm',
-      '--name',
-      container,
-      '-e',
-      'MYSQL_ROOT_PASSWORD=mysql',
-      'mysql:8',
-    ]);
-    if (started.status !== 0) {
-      throw new Error(`docker run failed: ${started.stderr}`);
-    }
-    ownContainer = true;
-  }
+  container = startMysqlContainer('dialect');
   const database = `dialect_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
-  const admin = await connect(container);
+  const admin = await container.connect();
   await admin.query(`CREATE DATABASE ${database}`);
   await admin.end();
-  connection = await connect(container, database);
+  connection = await container.connect(database);
   const db: any = (drizzle as any)({ client: connection, relations });
 
   await connection.query(
@@ -179,9 +121,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await connection?.end().catch(() => {});
-  if (ownContainer && container) {
-    spawnSync('docker', ['stop', container]);
-  }
+  container?.stop();
 });
 
 describe('mysql: ilike / notIlike', () => {

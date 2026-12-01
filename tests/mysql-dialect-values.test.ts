@@ -10,19 +10,16 @@
 //   text instead of the declaration order ORDER BY uses;
 // - the raw `ilike` / `notIlike` pattern's `\` escapes stay escapes.
 //
-// The connection is tunnelled through `docker exec` into the container rather than a published
-// port, which is not reachable from every sandbox. Set MYSQL_TEST_CONTAINER to reuse a running
-// `mysql:8` container (root password `mysql`) instead of starting one.
-import { spawn, spawnSync } from 'node:child_process';
+// See tests/util/mysql-container.ts for how it gets its database.
 import { randomUUID } from 'node:crypto';
-import { Duplex } from 'node:stream';
 import { defineRelations } from 'drizzle-orm';
 import { bigint, date, decimal, int, mysqlEnum, mysqlTable, text, varchar } from 'drizzle-orm/mysql-core';
 import { drizzle } from 'drizzle-orm/mysql2';
 import { type GraphQLSchema, graphql } from 'graphql';
-import * as mysql from 'mysql2/promise';
+import type * as mysql from 'mysql2/promise';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildSchema } from '@/index';
+import { type MysqlContainer, startMysqlContainer } from './util/mysql-container';
 
 const Nums = mysqlTable('nums', {
   id: int('id').primaryKey(),
@@ -61,49 +58,11 @@ const relations = defineRelations({ Nums, Events, Codes, Items, BinCodes, BinIte
   Pets: { buddy: r.one.Pets({ from: r.Pets.buddyId, to: r.Pets.id }) },
 }));
 
-let container: string | undefined;
-let ownContainer = false;
+let container: MysqlContainer | undefined;
 let connection: mysql.Connection | undefined;
 let db: any;
 const schemas: { eager?: GraphQLSchema; batched?: GraphQLSchema } = {};
 const previousTz = process.env['TZ'];
-
-const tunnel = (name: string) => () => {
-  const child = spawn('docker', [
-    'exec',
-    '-i',
-    name,
-    'bash',
-    '-c',
-    'exec 3<>/dev/tcp/127.0.0.1/3306; cat <&3 & exec cat >&3',
-  ]);
-  const stream: any = Duplex.from({ readable: child.stdout, writable: child.stdin } as any);
-  stream.setNoDelay = () => stream;
-  stream.setKeepAlive = () => stream;
-  stream.setTimeout = () => stream;
-  stream.on('close', () => child.kill());
-  return stream;
-};
-
-const connect = async (name: string, database?: string) => {
-  let last: unknown;
-  for (let attempt = 0; attempt < 90; attempt++) {
-    try {
-      const conn = await mysql.createConnection({
-        stream: tunnel(name),
-        user: 'root',
-        password: 'mysql',
-        ...(database ? { database } : {}),
-      } as any);
-      await conn.query('select 1');
-      return conn;
-    } catch (error) {
-      last = error;
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    }
-  }
-  throw last;
-};
 
 const run = async (source: string, variableValues?: Record<string, any>, eager = true) => {
   const res = await graphql({
@@ -121,29 +80,12 @@ beforeAll(async () => {
   // cursor used to loop. The session runs off UTC too.
   process.env['TZ'] = 'America/Chicago';
 
-  container = process.env['MYSQL_TEST_CONTAINER'];
-  if (!container) {
-    container = `drizzle-graphql-mysql-values-${randomUUID().slice(0, 8)}`;
-    const started = spawnSync('docker', [
-      'run',
-      '-d',
-      '--rm',
-      '--name',
-      container,
-      '-e',
-      'MYSQL_ROOT_PASSWORD=mysql',
-      'mysql:8',
-    ]);
-    if (started.status !== 0) {
-      throw new Error(`docker run failed: ${started.stderr}`);
-    }
-    ownContainer = true;
-  }
+  container = startMysqlContainer('values');
   const database = `values_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
-  const admin = await connect(container);
+  const admin = await container.connect();
   await admin.query(`CREATE DATABASE ${database}`);
   await admin.end();
-  connection = await connect(container, database);
+  connection = await container.connect(database);
   await connection.query("SET time_zone = '-06:00'");
   db = (drizzle as any)({ client: connection, relations });
 
@@ -193,9 +135,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await connection?.end().catch(() => {});
-  if (ownContainer && container) {
-    spawnSync('docker', ['stop', container]);
-  }
+  container?.stop();
   if (previousTz === undefined) {
     delete process.env['TZ'];
   } else {
